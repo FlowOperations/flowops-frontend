@@ -152,7 +152,8 @@ textarea:focus {
 }
 
 .field-control--invalid,
-.field-control--invalid:focus {
+.field-control--invalid:focus,
+:is(input, select, textarea)[aria-invalid='true'] {
   border-color: var(--color-danger-text);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger-text) 14%, transparent);
 }

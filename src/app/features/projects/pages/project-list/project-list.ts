@@ -87,18 +87,19 @@ export class ProjectList {
       return;
     }
     this.loading.set(true);
-    this.managersRequest = this.api.listarColaboradores(this.companyId).subscribe({
-      next: (links) => {
-        this.managers.set(
-          links.filter((link) => link.papel === 'GESTOR' || link.papel === 'COORDENADOR'),
-        );
-        this.managerId =
-          this.managers().find((link) => link.usuarioId === this.auth.user()?.id)?.usuarioId ??
-          this.managers()[0]?.usuarioId ??
-          null;
-      },
-      error: () => this.managers.set([]),
-    });
+    if (this.canManage())
+      this.managersRequest = this.api.listarColaboradores(this.companyId).subscribe({
+        next: (links) => {
+          this.managers.set(
+            links.filter((link) => link.papel === 'GESTOR' || link.papel === 'COORDENADOR'),
+          );
+          this.managerId =
+            this.managers().find((link) => link.usuarioId === this.auth.user()?.id)?.usuarioId ??
+            this.managers()[0]?.usuarioId ??
+            null;
+        },
+        error: () => this.managers.set([]),
+      });
     this.projectRequest = this.api
       .listarProjetos(this.companyId)
       .pipe(finalize(() => this.loading.set(false)))
@@ -135,6 +136,15 @@ export class ProjectList {
       next: () => this.loadProjects(),
       error: (response: HttpErrorResponse) => this.feedback.set(apiErrorMessage(response)),
     });
+  }
+
+  protected canManage(): boolean {
+    const role = this.links().find((link) => link.empresaId === this.companyId)?.papel;
+    return (
+      this.auth.user()?.perfilSistema === 'ADMIN_FLOWOPS' ||
+      role === 'GESTOR' ||
+      role === 'COORDENADOR'
+    );
   }
 
   private resetForm(): void {

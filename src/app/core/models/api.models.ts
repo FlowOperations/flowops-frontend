@@ -1,6 +1,8 @@
+import { TipoUsuario } from './user-type.model';
+
 export type PerfilSistema = 'ADMIN_FLOWOPS' | 'USUARIO';
 export type PapelEmpresa = 'GESTOR' | 'COORDENADOR' | 'FUNCIONARIO';
-export type TipoAcessoUsuario = 'ADMIN_FLOWOPS' | PapelEmpresa;
+export type TipoAcessoUsuario = 'ADMIN_FLOWOPS' | TipoUsuario;
 export type StatusProjeto = 'PLANEJAMENTO' | 'EM_ANDAMENTO' | 'PAUSADO' | 'CONCLUIDO' | 'CANCELADO';
 export type PrioridadeTarefa = 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE';
 export type StatusTarefa =
@@ -75,6 +77,7 @@ export interface VinculoEmpresa {
 export interface ContextoEmpresa {
   empresaId: number;
   empresaNome: string;
+  papel?: PapelEmpresa | null;
 }
 
 export interface ProjetoMembro {

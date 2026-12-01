@@ -32,9 +32,9 @@ import { finalize } from 'rxjs';
             /></label>
             <label
               >Perfil<select [(ngModel)]="profiles[request.id]" name="profile" required>
-                <option value="FUNCIONARIO">Funcionário</option>
+                <option value="FUNCIONARIO">Colaborador</option>
                 <option value="COORDENADOR">Coordenador</option>
-                <option value="GESTOR">Gestor</option>
+                <option value="GESTOR">Gestor de projetos</option>
               </select></label
             >
           </div>

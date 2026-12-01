@@ -118,15 +118,21 @@ describe('UserList', () => {
     );
   });
 
-  it('hides company and project fields for an administrator account', async () => {
+  it('oferece exatamente os três tipos de usuário e dispensa projetos para o gestor', async () => {
     buttonContaining('Novo usuário').click();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    await setSelect('#user-access-type', 'ADMIN_FLOWOPS');
+    const select = fixture.nativeElement.querySelector('#user-access-type') as HTMLSelectElement;
+    expect(Array.from(select.options).map((option) => option.textContent?.trim())).toEqual([
+      'Coordenador',
+      'Gestor de projetos',
+      'Colaborador',
+    ]);
+    await setSelect('#user-access-type', 'GESTOR_PROJETOS');
 
-    expect(fixture.nativeElement.querySelector('#user-company')).toBeNull();
-    expect(fixture.nativeElement.querySelector('#user-role')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#user-company')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#user-role')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.project-access')).toBeNull();
   });
 

@@ -1,7 +1,14 @@
 <app-page-header title="Tarefas" description="Movimente cada atividade até a aprovação final.">
-  <button class="button button--primary" type="button" (click)="showForm.set(!showForm())">
-    Nova tarefa
-  </button>
+  @if (canManage()) {
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="!projectId"
+      (click)="showForm.set(!showForm())"
+    >
+      Nova tarefa
+    </button>
+  }
 </app-page-header>
 
 <div class="board-toolbar" aria-label="Filtros do quadro">
@@ -31,7 +38,7 @@
   <div class="notice notice--error">{{ feedback() }}</div>
 }
 
-@if (showForm()) {
+@if (showForm() && canManage()) {
   <form class="form-panel" (ngSubmit)="create()">
     <div class="form-panel__header">
       <div>
@@ -145,7 +152,7 @@
       } @empty {
         <p class="kanban-empty">{{ query().trim() ? 'Sem resultados' : 'Sem tarefas' }}</p>
       }
-      @if (column.status === 'PENDENTE' && projectId && !showForm()) {
+      @if (column.status === 'PENDENTE' && projectId && !showForm() && canManage()) {
         <button class="kanban-add" type="button" (click)="showForm.set(true)">
           + Adicionar tarefa
         </button>

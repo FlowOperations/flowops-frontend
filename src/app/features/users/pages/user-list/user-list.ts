@@ -5,9 +5,9 @@ import {
   CadastroUsuarioAdmin,
   Empresa,
   Projeto,
-  TipoAcessoUsuario,
   UsuarioAdministracao,
 } from '@core/models/api.models';
+import { TipoUsuario, TIPOS_USUARIO, nomePapel } from '@core/models/user-type.model';
 import { FlowOpsApiService } from '@core/services/flowops-api.service';
 import { apiErrorMessage } from '@core/utils/api-error.util';
 import { isValidCpf } from '@core/utils/cpf.util';
@@ -34,12 +34,7 @@ export class UserList {
   protected readonly feedback = signal('');
   protected readonly feedbackError = signal(false);
   protected readonly cpfError = signal('');
-  protected readonly accessTypes: ReadonlyArray<{ value: TipoAcessoUsuario; label: string }> = [
-    { value: 'ADMIN_FLOWOPS', label: 'Administrador FlowOps' },
-    { value: 'GESTOR', label: 'Gestor' },
-    { value: 'COORDENADOR', label: 'Coordenador' },
-    { value: 'FUNCIONARIO', label: 'Funcionário' },
-  ];
+  protected readonly accessTypes = TIPOS_USUARIO;
   protected readonly initials = initials;
   protected readonly userName = (user: UsuarioAdministracao) => user.nomeCompleto;
   protected readonly userFields = (user: UsuarioAdministracao) => [
@@ -64,12 +59,17 @@ export class UserList {
       key: 'perfil',
       label: 'Perfil',
       allLabel: 'Todos os perfis',
-      options: [...this.accessTypes, { value: 'SEM_VINCULO', label: 'Sem vínculo' }],
+      options: [
+        ...this.accessTypes,
+        { value: 'ADMIN_FLOWOPS', label: 'Administrador FlowOps' },
+        { value: 'SEM_VINCULO', label: 'Sem vínculo' },
+      ],
       matches: (user, value) => {
         if (value === 'ADMIN_FLOWOPS') return user.perfilSistema === 'ADMIN_FLOWOPS';
         if (value === 'SEM_VINCULO')
           return user.perfilSistema === 'USUARIO' && !user.acessos.length;
-        return user.acessos.some((access) => access.papel === value);
+        const tipo = TIPOS_USUARIO.find((tipo) => tipo.value === value);
+        return user.acessos.some((access) => access.papel === tipo?.papel);
       },
     },
   ]);
@@ -79,7 +79,7 @@ export class UserList {
   protected email = '';
   protected birthDate = '';
   protected password = '';
-  protected accessType: TipoAcessoUsuario = 'FUNCIONARIO';
+  protected accessType = TipoUsuario.COLABORADOR;
   protected companyId: number | null = null;
   protected role = '';
   protected projectIds: number[] = [];
@@ -102,30 +102,19 @@ export class UserList {
     this.feedbackError.set(false);
   }
 
-  protected businessAccess(): boolean {
-    return this.accessType !== 'ADMIN_FLOWOPS';
-  }
-
   protected projectAccess(): boolean {
-    return this.accessType === 'COORDENADOR' || this.accessType === 'FUNCIONARIO';
+    return this.accessType !== TipoUsuario.GESTOR_PROJETOS;
   }
 
   protected onAccessTypeChange(): void {
     this.projectIds = [];
-    if (this.accessType === 'ADMIN_FLOWOPS') {
-      this.companyId = null;
-      this.role = '';
-      this.projects.set([]);
-      return;
-    }
-
     this.companyId ??= this.companies()[0]?.id ?? null;
     this.loadProjects();
   }
 
   protected loadProjects(): void {
     this.projectIds = [];
-    if (!this.companyId || this.accessType === 'ADMIN_FLOWOPS') {
+    if (!this.companyId) {
       this.projects.set([]);
       return;
     }
@@ -151,8 +140,8 @@ export class UserList {
       senha: this.password,
       dataNascimento: this.birthDate,
       tipoAcesso: this.accessType,
-      empresaId: this.businessAccess() ? this.companyId : null,
-      cargo: this.businessAccess() ? this.role.trim() : null,
+      empresaId: this.companyId,
+      cargo: this.role.trim(),
       projetoIds: this.projectAccess() ? this.projectIds : [],
     };
 
@@ -179,15 +168,11 @@ export class UserList {
 
   protected accessLabel(user: UsuarioAdministracao): string {
     if (user.perfilSistema === 'ADMIN_FLOWOPS') return 'Administrador FlowOps';
-    return user.acessos.map((access) => this.roleLabel(access.papel)).join(', ') || 'Sem vínculo';
+    return user.acessos.map((access) => nomePapel(access.papel)).join(', ') || 'Sem vínculo';
   }
 
   protected companyLabel(user: UsuarioAdministracao): string {
     return user.acessos.map((access) => access.empresaNome).join(', ') || 'FlowOps';
-  }
-
-  private roleLabel(role: TipoAcessoUsuario): string {
-    return this.accessTypes.find((item) => item.value === role)?.label ?? role;
   }
 
   private loadUsers(): void {
@@ -213,7 +198,7 @@ export class UserList {
     this.email = '';
     this.birthDate = '';
     this.password = '';
-    this.accessType = 'FUNCIONARIO';
+    this.accessType = TipoUsuario.COLABORADOR;
     this.companyId = this.companies()[0]?.id ?? null;
     this.role = '';
     this.projectIds = [];

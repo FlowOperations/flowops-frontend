@@ -168,6 +168,19 @@ export class TaskBoard {
     return '';
   }
 
+  protected canManage(): boolean {
+    const user = this.auth.user();
+    const role = this.links().find((link) => link.empresaId === this.companyId)?.papel;
+    return (
+      user?.perfilSistema === 'ADMIN_FLOWOPS' ||
+      role === 'GESTOR' ||
+      role === 'COORDENADOR' ||
+      this.projects().some(
+        (project) => project.id === this.projectId && project.gestorResponsavelId === user?.id,
+      )
+    );
+  }
+
   protected tasksBy(status: Tarefa['status']): Tarefa[] {
     return this.visibleTasks().filter((task) => task.status === status);
   }

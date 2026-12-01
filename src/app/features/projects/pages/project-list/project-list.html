@@ -1,19 +1,21 @@
 <app-page-header title="Projetos" description="Crie projetos e acompanhe o progresso das entregas.">
-  <button
-    class="button button--primary"
-    type="button"
-    [disabled]="!managers().length"
-    (click)="showForm.set(!showForm())"
-  >
-    Novo projeto
-  </button>
+  @if (canManage()) {
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="!managers().length"
+      (click)="showForm.set(!showForm())"
+    >
+      Novo projeto
+    </button>
+  }
 </app-page-header>
 
 @if (feedback()) {
   <div class="notice notice--error">{{ feedback() }}</div>
 }
 
-@if (showForm()) {
+@if (showForm() && canManage()) {
   <form class="form-panel" (ngSubmit)="create()">
     <div class="form-panel__header">
       <div>
@@ -101,7 +103,7 @@
           </div>
         </td>
         <td class="grid-actions">
-          @if (project.status === 'PLANEJAMENTO') {
+          @if (project.status === 'PLANEJAMENTO' && canManage()) {
             <button
               class="button button--small button--secondary"
               type="button"

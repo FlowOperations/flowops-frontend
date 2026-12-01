@@ -57,7 +57,7 @@
         />
       </label>
       <label>
-        Tipo de acesso
+        Tipo de usuário
         <select
           id="user-access-type"
           [(ngModel)]="accessType"
@@ -71,26 +71,24 @@
         </select>
       </label>
 
-      @if (businessAccess()) {
-        <label>
-          Empresa
-          <select
-            id="user-company"
-            [(ngModel)]="companyId"
-            name="companyId"
-            (ngModelChange)="loadProjects()"
-            required
-          >
-            @for (company of companies(); track company.id) {
-              <option [ngValue]="company.id">{{ company.nomeFantasia }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          Cargo
-          <input id="user-role" [(ngModel)]="role" name="role" required />
-        </label>
-      }
+      <label>
+        Empresa
+        <select
+          id="user-company"
+          [(ngModel)]="companyId"
+          name="companyId"
+          (ngModelChange)="loadProjects()"
+          required
+        >
+          @for (company of companies(); track company.id) {
+            <option [ngValue]="company.id">{{ company.nomeFantasia }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Cargo
+        <input id="user-role" [(ngModel)]="role" name="role" required />
+      </label>
     </div>
 
     @if (projectAccess()) {

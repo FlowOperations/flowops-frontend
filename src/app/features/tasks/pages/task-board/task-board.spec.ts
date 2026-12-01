@@ -7,8 +7,9 @@ import { TaskBoard } from './task-board';
 
 describe('TaskBoard', () => {
   let fixture: ComponentFixture<TaskBoard>;
+  let role = 'COORDENADOR';
   const api = {
-    listarContextosEmpresa: () => of([{ empresaId: 1, empresaNome: 'Empresa' }]),
+    listarContextosEmpresa: () => of([{ empresaId: 1, empresaNome: 'Empresa', papel: role }]),
     listarProjetos: () => of([{ id: 2, nome: 'Projeto' }]),
     listarMembrosProjeto: () =>
       of([{ usuarioId: 7, nome: 'Ana Coordenadora', email: 'ana@teste.local', ativo: true }]),
@@ -30,6 +31,7 @@ describe('TaskBoard', () => {
   };
 
   beforeEach(async () => {
+    role = 'COORDENADOR';
     api.criarTarefa.mockClear();
     await TestBed.configureTestingModule({
       imports: [TaskBoard],
@@ -57,6 +59,17 @@ describe('TaskBoard', () => {
 
   it('não oferece iniciar para tarefa de outro responsável', () => {
     expect(fixture.nativeElement.querySelector('.task-card').textContent).not.toContain('Iniciar');
+  });
+
+  it('colaborador não recebe ações de criação de tarefas', () => {
+    fixture.destroy();
+    role = 'FUNCIONARIO';
+    fixture = TestBed.createComponent(TaskBoard);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).not.toContain('Nova tarefa');
+    expect(text).not.toContain('Adicionar tarefa');
+    expect(text).toContain('Tarefa de outra pessoa');
   });
 
   it('destaca prazo passado antes de enviar a criação', async () => {

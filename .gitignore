@@ -37,3 +37,6 @@ Thumbs.db
 
 # Local Markdown documentation
 *.[mM][dD]
+
+# Versionar o README principal do projeto
+!/README.md
